@@ -1,0 +1,14 @@
+<?php
+require_once __DIR__ . '/../conexao.php';
+$termo = trim($_GET['q'] ?? ''); $categoria = trim($_GET['categoria'] ?? '');
+$produtos = buscarProdutos($termo, $categoria);
+$categorias = conectar()->query('SELECT DISTINCT categoria FROM produtos ORDER BY categoria')->fetchAll(PDO::FETCH_COLUMN);
+require '_topo.php';
+?>
+<?php if(isset($_GET['salvo'])): ?><div class="alert alert-success">Produto salvo com sucesso.</div><?php elseif(isset($_GET['excluido'])): ?><div class="alert alert-success">Produto excluído com sucesso.</div><?php endif; ?>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><div><h1 class="fw-bold mb-1">Gerenciar produtos</h1><p class="text-secondary mb-0">Cadastro, consulta, edição e exclusão (CRUD).</p></div><a class="btn btn-dark" href="novo.php">+ Novo produto</a></div>
+<form class="row g-2 mb-4" method="get"><div class="col-md-6"><input class="form-control" name="q" value="<?= e($termo) ?>" placeholder="Buscar por nome, descrição ou categoria"></div><div class="col-md-4"><select class="form-select" name="categoria"><option value="">Todas as categorias</option><?php foreach($categorias as $cat): ?><option value="<?= e($cat) ?>" <?= $categoria===$cat?'selected':'' ?>><?= e($cat) ?></option><?php endforeach; ?></select></div><div class="col-md-2 d-grid"><button class="btn btn-outline-dark">Buscar / filtrar</button></div></form>
+<div class="table-responsive bg-white rounded-4 shadow-sm"><table class="table align-middle mb-0"><thead class="table-dark"><tr><th>Imagem</th><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th class="text-end">Ações</th></tr></thead><tbody>
+<?php foreach($produtos as $p): ?><tr><td><img src="../<?= e(urlImagem($p['imagem'])) ?>" alt="" style="width:64px;height:64px;object-fit:contain"></td><td><strong><?= e($p['nome']) ?></strong><div class="small text-secondary">ID: <?= (int)$p['id'] ?></div></td><td><?= e($p['categoria']) ?></td><td><?= moeda($p['preco']) ?></td><td><?= (int)$p['estoque'] ?></td><td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="editar.php?id=<?= (int)$p['id'] ?>">Editar</a> <form class="d-inline" method="post" action="excluir.php" onsubmit="return confirm('Confirma a exclusão deste produto?')"><input type="hidden" name="id" value="<?= (int)$p['id'] ?>"><button class="btn btn-sm btn-outline-danger">Excluir</button></form></td></tr><?php endforeach; ?>
+<?php if(!$produtos): ?><tr><td colspan="6" class="text-center py-5 text-secondary">Nenhum produto encontrado.</td></tr><?php endif; ?></tbody></table></div><p class="small text-secondary mt-3">Total encontrado: <?= count($produtos) ?> produto(s).</p>
+<?php require '_fim.php'; ?>
